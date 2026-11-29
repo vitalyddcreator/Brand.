@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080c12"><title>Бренд.</title><link rel="stylesheet" href="/style.css">
+<header><a class="word" href="/">Бренд<span>.</span></a><button id="library" class="quiet">Мои проекты</button></header>
+<main>
+<section class="left">
+<h1>Студия бренда</h1>
+<label>Название<input id="name" maxlength="48" placeholder="Как называется проект?"></label>
+<label>Для кого и зачем<textarea id="brief" maxlength="550" rows="3" placeholder="Кому вы помогаете и что хотите предложить?"></textarea></label>
+<div class="field"><span>Характер</span><div id="styles" class="styles"></div></div>
+<div class="field"><span>Палитра</span><div id="colors" class="colors"></div></div>
+<label class="upload">Загрузить свой логотип<input id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="remove" class="quiet" hidden>Убрать загруженный логотип</button>
+</section>
+<section class="right">
+<div class="toolbar"><div class="tabs"><button id="brandTab" aria-pressed="true">Логотип</button><button id="deckTab" aria-pressed="false">Презентация</button></div><button id="undo" class="quiet">Отменить</button></div>
+<div id="art" role="img" aria-label="Предпросмотр логотипа"></div>
+<details id="briefing" hidden><summary>Собрать структуру по брифу</summary><label>Задача<select id="goal"></select></label><div id="questions"></div><button id="outline">Собрать слайды из ответов</button></details>
+<div id="editor" hidden><label>Слайд<select id="slide"></select></label><label>Заголовок<input id="heading" maxlength="95"></label><label>Текст<textarea id="body" rows="3" maxlength="400"></textarea></label><div class="actions"><button id="add">Добавить слайд</button><button id="drop">Убрать слайд</button></div></div>
+<div class="actions"><button class="primary" id="download">Скачать бренд-комплект</button><button id="save">Сохранить проект</button></div>
+<p id="status" role="status"></p>
+</section></main>
+<dialog id="projects"><h2>Мои проекты</h2><div id="list"></div><div class="actions"><button id="new">Новый проект</button><button id="close">Закрыть</button></div><label class="upload">Открыть файл проекта<input id="import" type="file" accept=".json,application/json"></label><button class="quiet" id="forget">Сбросить личные предпочтения</button></dialog>
+<script src="/vendor/zip.js" defer></script><script src="/vendor/pptx.js" defer></script><script src="/vendor/pdf.js" defer></script><script src="https://telegram.org/js/telegram-web-app.js" defer></script><script type="module" src="/app.mjs"></script></html>

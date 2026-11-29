@@ -1,0 +1,19 @@
+{
+  "name": "ddbrandbot",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "pdf-lib": "1.17.1",
+    "pptxgenjs": "4.0.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "ddbrandbot",
+  "main": "edge/worker.mjs",
+  "compatibility_date":"2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build":{"command":"npm run build"},
+  "assets":{"directory":"./dist","binding":"ASSETS"},
+  "secrets":{"required":["TELEGRAM_BOT_TOKEN"]}
+}

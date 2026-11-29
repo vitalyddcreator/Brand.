@@ -1,0 +1,39 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Бренд. · Презентации</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>*{box-sizing:border-box}body{max-width:800px;margin:0 auto;padding:20px 16px 48px;color:#182b2d;background:#f7f6f1;font:16px system-ui,sans-serif}h1{font-size:25px;letter-spacing:-.04em;margin:0 0 18px}img{display:block;width:100%;aspect-ratio:16/9;background:#e7e9e2;border-radius:6px}label{display:block;font-size:14px;margin:16px 0 4px}select,textarea,button{font:inherit;color:inherit;border:1px solid #b9c3bd;border-radius:7px;padding:10px 12px;background:#fff}select,textarea{width:100%}textarea{resize:vertical}button{cursor:pointer}button:disabled{opacity:.5}.primary{background:#1c5047;color:white}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#status{min-height:1.5em;font-size:14px}</style>
+<h1>Студия презентаций</h1><p id="status" role="status">Открываем проект…</p>
+<main hidden><label for="page">Слайд</label><select id="page"></select><img id="preview" alt="Предпросмотр выбранного слайда"><label for="obj">Что изменить</label><select id="obj"></select><label for="value">Текст</label><textarea id="value" rows="3"></textarea><div class="buttons"><button class="primary" id="apply">Сохранить правку</button><button id="undo">Отменить правку</button><button id="reload">Обновить</button></div></main>
+<script>
+const el=id=>document.getElementById(id), statusEl=el("status"), app=window.Telegram?.WebApp;
+let doc, fields=[], imageUrl="", ticket=0;
+async function api(path,payload={},png=false){
+ const res=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":app?.initData||""},body:JSON.stringify(payload)});
+ if(!res.ok){const err=await res.json();throw Error(err.error)}
+ return png?res.blob():res.json();
+}
+function displayError(e){statusEl.textContent=e.message}
+function version(){return {project:doc.project,revision:doc.revision}}
+async function show(){
+ const n=Number(el("page").value), slide=doc.deck.slides[n-1], seq=++ticket;
+ fields=[["Заголовок",slide.title,"/edit "+n+" title "]];
+ slide.blocks.forEach((s,i)=>fields.push(["Текст "+(i+1),s,"/edit "+n+" body "+(i+1)+" "]));
+ (slide.rows||[]).forEach((row,r)=>row.forEach((s,c)=>fields.push(["Ячейка "+(r+1)+" × "+(c+1),s,"/cell "+n+" "+(r+1)+" "+(c+1)+" "])));
+ (slide.series||[]).forEach((pt,i)=>fields.push([pt[0],String(pt[1]),"/chart "+n+" "+(i+1)+" "]));
+ el("obj").replaceChildren(...fields.map((f,i)=>new Option(f[0],i)));el("value").value=fields[0][1];
+ const blob=await api("preview",{...version(),page:n},true);if(seq!==ticket)return;
+ if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(blob);el("preview").src=imageUrl;
+}
+async function render(state){
+ const current=el("page").value||"1";doc=state;el("page").replaceChildren(...doc.deck.slides.map((s,i)=>new Option((i+1)+". "+s.title,i+1)));
+ el("page").value=Number(current)<=doc.deck.slides.length?current:"1";document.querySelector("main").hidden=false;
+ statusEl.textContent="Версия "+doc.revision;await show();
+}
+async function edit(command){
+ for(const b of document.querySelectorAll("button"))b.disabled=true;
+ try{statusEl.textContent="Сохраняем и проверяем экспорт…";await render(await api("edit",{...version(),command}));}
+ catch(e){displayError(e)}finally{for(const b of document.querySelectorAll("button"))b.disabled=false}
+}
+el("page").onchange=()=>show().catch(displayError);el("obj").onchange=()=>el("value").value=fields[Number(el("obj").value)][1];
+el("apply").onclick=()=>edit(fields[Number(el("obj").value)][2]+el("value").value);el("undo").onclick=()=>edit("/undo");
+el("reload").onclick=()=>api("state").then(render).catch(displayError);app?.ready();app?.expand();el("reload").onclick();
+</script></html>

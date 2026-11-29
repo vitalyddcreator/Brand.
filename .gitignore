@@ -8,3 +8,7 @@ data/
 *.sqlite*
 exports/
 .pytest_cache/
+node_modules/
+dist/
+.wrangler/
+.dev.vars*

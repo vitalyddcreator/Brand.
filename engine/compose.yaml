@@ -1,0 +1,12 @@
+services:
+  bot:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:8765:8080"
+    volumes:
+      - projects:/data
+volumes:
+  projects:
